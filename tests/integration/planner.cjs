@@ -42,7 +42,7 @@ async function install(page,name,file,updating=false) {
     if (updating) {
         await page.goto(manager+'/configure?id='+pluginId);
         const meta=page.locator('#overview .row').filter({has:page.getByText('Version:',{exact:true})});
-        assert.equal((await meta.locator('.col-md-8').innerText()).trim(),'0.2.0');
+        assert.equal((await meta.locator('.col-md-8').innerText()).trim(),'0.3.0');
         console.log('Updated through the native ZIP manager:',name);
         return;
     }
@@ -159,8 +159,9 @@ async function run(){
             await submit(fields);
             assert.equal(await form(a,'saveStage',stage).locator('[name=question]').inputValue(),'Measure service use '+stage);
         }
-        if (process.env.LCC_UPGRADE_FROM) {
-            assert.equal(await a.locator('a[href*="function=report"]').count(),0,'Original 0.1.0 planner has no report');
+        const upgrading = Boolean(process.env.LCC_UPGRADE_FROM);
+        const oldWithoutReport = upgrading && (await a.locator('a[href*="function=report"]').count() === 0);
+        if (oldWithoutReport) {
             await install(admin,plugin,process.env.LCC_ARCHIVE,true);
             await a.goto(detail);
             assert((await a.locator('#agenda').innerText()).includes('Printed opening hours'));
@@ -171,8 +172,10 @@ async function run(){
         assert(await a.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth),'Planner overflows horizontally on mobile');
         await a.setViewportSize({width:1200,height:900});
         console.log('All three evaluation stages retained their distinct evidence; mobile layout fits a 390 px viewport');
+        const rpcContext=await browser.newContext();
+        sessions.push(rpcContext);
         async function rpc(method,params){
-            const r=await admin.request.post(base+'/index.php/admin/remotecontrol',{data:{id:1,method,params}});
+            const r=await rpcContext.request.post(base+'/index.php/admin/remotecontrol',{data:{id:1,method,params}});
             assert.equal(r.status(),200);
             const data=await r.json();
             assert.equal(data.error,null);
@@ -221,6 +224,18 @@ async function run(){
         if(process.env.LCC_ELECTIONS_ZIP) assert.equal(rows("SELECT COUNT(*) FROM lcc_test_plugins WHERE name='LimeControlElectionPolls' AND active=1")[0][0],'1');
         console.log('Allowed survey linked, detached, reattached, deleted; budget, entries and stage evidence retained. Access boundaries verified.');
         await require('./metrics.cjs')({base, a, b, observer, id, detail, key, rpc, fixture, form, submit, enter, expand});
+        if (upgrading && !oldWithoutReport) {
+            await a.goto(detail);
+            assert.equal(await a.locator('a[href*="function=editions"]').count(),0);
+            await install(admin,plugin,process.env.LCC_ARCHIVE,true);
+            await a.goto(detail);
+            await a.locator('a[href*="function=report"]').first().click();
+            const stage = a.locator('tr[data-stage="ex_post"]');
+            assert.equal(await stage.locator('[data-metric="survey"]').getAttribute('data-numerator'),'55');
+            assert.equal(await stage.locator('[data-metric="register"]').getAttribute('data-numerator'),'39');
+            assert.equal(await stage.locator('[data-metric="budget"]').getAttribute('data-actual'),'109.00');
+        }
+        const editionId = await require('./editions.cjs')({a,b,observer,directory,detail,enter,submit,form,rows,fixture,rpc,key});
         await rpc('release_session_key',[key]);
         for (const [language,title] of [['pl','Moje kampanie'],['de','Kampagnen']]){
             const localized=await actor('lcc_coord_a',process.env.LCC_STAFF_PASSWORD,language);
@@ -234,7 +249,11 @@ async function run(){
             assert.equal(await post.getAttribute('data-numerator'),'55');
             await localized.setViewportSize({width:320,height:740});
             assert(await localized.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Report overflow at 320 px in '+language);
-            console.log('Native planner and report in',language,'with verified mobile report layout');
+            await localized.goto(directory+'&campaign='+editionId);
+            await localized.locator('a[href*="function=editions"]').first().click();
+            assert.equal(await localized.locator('html').getAttribute('lang'),language);
+            assert(await localized.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Edition comparison overflow at 320 px in '+language);
+            console.log('Native planner, report and edition comparison in',language,'with verified mobile layout');
         }
     } finally {for(const context of sessions) await context.close(); await browser.close();}
 }

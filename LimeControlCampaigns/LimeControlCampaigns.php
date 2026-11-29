@@ -10,6 +10,8 @@ require_once __DIR__ . '/src/CampaignRegister.php';
 require_once __DIR__ . '/src/SurveyIndicator.php';
 require_once __DIR__ . '/src/CampaignReport.php';
 require_once __DIR__ . '/src/ReportController.php';
+require_once __DIR__ . '/src/CampaignEditions.php';
+require_once __DIR__ . '/src/EditionsController.php';
 
 class LimeControlCampaigns extends PluginBase
 {
@@ -28,7 +30,7 @@ class LimeControlCampaigns extends PluginBase
     public function beforeActivate()
     {
         (new LccPlannerStore(App()->db))->install();
-        (new LccCampaignReport(App()->db))->install();
+        (new LccCampaignEditions(App()->db))->install();
     }
 
     public function afterSurveyDelete()
@@ -65,6 +67,11 @@ class LimeControlCampaigns extends PluginBase
     {
         $event = $this->getEvent();
         if ($event->get('target') !== self::$name) {
+            return;
+        }
+        if ($event->get('function') === 'editions') {
+            (new LccEditionsController())->dispatch();
+            App()->end();
             return;
         }
         if ($event->get('function') === 'report') {

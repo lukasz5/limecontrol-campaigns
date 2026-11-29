@@ -127,7 +127,8 @@ final class LccPlannerStore
         $values['request_key'] = $requestKey;
         $values['request_digest'] = $digest;
         $schema = $this->db->schema->getTable($table);
-        $tx = $this->db->beginTransaction();
+        // Repeating a campaign writes the plan and its edition link in one enclosing transaction.
+        $tx = $this->db->getCurrentTransaction() === null ? $this->db->beginTransaction() : null;
         try {
             $this->db->createCommand()->insert($table, $values);
             $id = $this->positiveId($this->db->getLastInsertID($schema->sequenceName), 'id');
@@ -137,9 +138,14 @@ final class LccPlannerStore
                     $this->db->createCommand()->insert(self::STAGE, ['campaign_id' => $id, 'stage' => $stage]);
                 }
             }
-            $tx->commit();
+            if ($tx) {
+                $tx->commit();
+            }
             return $id;
         } catch (Throwable $failure) {
+            if (!$tx) {
+                throw $failure; // The caller owns rollback and retry of the whole operation.
+            }
             if ($tx->active) {
                 $tx->rollback();
             }

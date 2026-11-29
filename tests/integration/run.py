@@ -106,9 +106,9 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("archive", type=Path, help="Original supported CE 6.17.19 or 7.11.0 archive")
     parser.add_argument("--php", default="php")
-    parser.add_argument("--plugin", type=Path, default=HERE.parents[1] / "dist/LimeControlCampaigns-0.2.0.zip")
+    parser.add_argument("--plugin", type=Path, default=HERE.parents[1] / "dist/LimeControlCampaigns-0.3.0.zip")
     parser.add_argument("--elections", type=Path, help="Optional Elections ZIP to test co-installation")
-    parser.add_argument("--upgrade-from", type=Path, help="Install the 0.1.0 package first and upgrade after saving the campaign")
+    parser.add_argument("--upgrade-from", type=Path, help="Install an earlier package first and upgrade with existing campaign data")
     args = parser.parse_args()
     with tempfile.TemporaryDirectory(prefix="lcc-") as tmp:
         run(args.archive, args.php, Path(tmp), args.plugin, args.elections, args.upgrade_from)
