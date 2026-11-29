@@ -1,0 +1,10 @@
+﻿sammelstelle_id;wochenbeginn;zeitraum;oeffnungstage;anlieferungen;anmerkungen
+PSZOK01;2026-08-03;vorher;3;5;
+PSZOK01;2026-08-10;vorher;3;7;Die Sammelstelle öffnete in dieser Woche am Mittwoch, 12. August, anstelle von Samstag, 15. August.
+PSZOK01;2026-08-17;vorher;3;6;
+PSZOK01;2026-08-24;vorher;3;6;
+PSZOK01;2026-09-07;nachher;3;7;
+PSZOK01;2026-09-14;nachher;3;8;
+PSZOK01;2026-09-21;nachher;3;9;
+PSZOK01;2026-09-28;nachher;3;7;
+PSZOK01;2026-10-05;nachher;3;8;

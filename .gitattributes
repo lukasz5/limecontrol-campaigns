@@ -1,0 +1,4 @@
+*.csv -text whitespace=trailing-space,cr-at-eol
+*.lss -text
+*.pdf binary
+*.zip binary
