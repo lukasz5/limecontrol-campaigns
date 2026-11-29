@@ -42,7 +42,7 @@ async function install(page,name,file,updating=false) {
     if (updating) {
         await page.goto(manager+'/configure?id='+pluginId);
         const meta=page.locator('#overview .row').filter({has:page.getByText('Version:',{exact:true})});
-        assert.equal((await meta.locator('.col-md-8').innerText()).trim(),'0.3.0');
+        assert.equal((await meta.locator('.col-md-8').innerText()).trim(),'0.4.0');
         console.log('Updated through the native ZIP manager:',name);
         return;
     }
@@ -224,9 +224,13 @@ async function run(){
         if(process.env.LCC_ELECTIONS_ZIP) assert.equal(rows("SELECT COUNT(*) FROM lcc_test_plugins WHERE name='LimeControlElectionPolls' AND active=1")[0][0],'1');
         console.log('Allowed survey linked, detached, reattached, deleted; budget, entries and stage evidence retained. Access boundaries verified.');
         await require('./metrics.cjs')({base, a, b, observer, id, detail, key, rpc, fixture, form, submit, enter, expand});
+        const editionContext = {a,b,observer,directory,detail,enter,submit,form,rows,fixture,rpc,key};
+        let editionId;
         if (upgrading && !oldWithoutReport) {
             await a.goto(detail);
-            assert.equal(await a.locator('a[href*="function=editions"]').count(),0);
+            if (await a.locator('a[href*="function=editions"]').count()) {
+                editionId = await require('./editions.cjs')(editionContext);
+            }
             await install(admin,plugin,process.env.LCC_ARCHIVE,true);
             await a.goto(detail);
             await a.locator('a[href*="function=report"]').first().click();
@@ -235,7 +239,8 @@ async function run(){
             assert.equal(await stage.locator('[data-metric="register"]').getAttribute('data-numerator'),'39');
             assert.equal(await stage.locator('[data-metric="budget"]').getAttribute('data-actual'),'109.00');
         }
-        const editionId = await require('./editions.cjs')({a,b,observer,directory,detail,enter,submit,form,rows,fixture,rpc,key});
+        if (!editionId) editionId = await require('./editions.cjs')(editionContext);
+        await require('./series.cjs')({...editionContext, editionId});
         await rpc('release_session_key',[key]);
         for (const [language,title] of [['pl','Moje kampanie'],['de','Kampagnen']]){
             const localized=await actor('lcc_coord_a',process.env.LCC_STAFF_PASSWORD,language);
@@ -253,6 +258,16 @@ async function run(){
             await localized.locator('a[href*="function=editions"]').first().click();
             assert.equal(await localized.locator('html').getAttribute('lang'),language);
             assert(await localized.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Edition comparison overflow at 320 px in '+language);
+            await localized.locator('#series-link').click();
+            assert.equal(await localized.locator('html').getAttribute('lang'),language);
+            assert(await localized.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Series report overflow at 320 px in '+language);
+            const href = await localized.locator('#series-csv').getAttribute('href');
+            const csv = await (await localized.request.get(new URL(href,base).href)).text();
+            assert(csv.includes('2,60') || csv.includes('2,6;'), 'Localized CSV decimal');
+            const pdfHref = await localized.locator('#series-pdf').getAttribute('href');
+            const pdf = await localized.request.get(new URL(pdfHref,base).href);
+            assert.equal(pdf.headers()['content-type'],'application/pdf');
+            assert.equal((await pdf.body()).subarray(0,5).toString(),'%PDF-');
             console.log('Native planner, report and edition comparison in',language,'with verified mobile layout');
         }
     } finally {for(const context of sessions) await context.close(); await browser.close();}

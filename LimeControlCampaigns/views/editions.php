@@ -37,13 +37,12 @@ $metrics = ['survey' => 'edition_survey', 'register' => 'register_rate',
 <main class="lc-shell" id="content" tabindex="-1">
     <h1><?= $label('edition_title') ?> · <?= $h($campaign['name']) ?></h1>
     <?php if ($notice): ?><p class="lc-alert" role="status"><?= $h($notice) ?></p><?php endif; ?>
-    <?php if ($comparison || $following): ?>
     <nav class="lc-nav" aria-label="<?= $label('nav') ?>">
+        <a id="series-link" href="<?= $h(LccSeriesController::url($cid)) ?>"><?= $label('series_title') ?></a>
         <?php if ($comparison): ?><a href="#comparison"><?= $label('edition_comparison') ?></a><?php endif; ?>
         <?php if ($following): ?><a href="#following"><?= $label('edition_following') ?></a><?php endif; ?>
         <a href="#repeat"><?= $label('edition_repeat') ?></a>
     </nav>
-    <?php endif; ?>
     <?php if ($comparison): ?>
     <section id="comparison" aria-labelledby="edition-comparison-title">
         <h2 id="edition-comparison-title"><?= $label('edition_comparison') ?></h2>

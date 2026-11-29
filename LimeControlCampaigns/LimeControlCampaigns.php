@@ -12,6 +12,11 @@ require_once __DIR__ . '/src/CampaignReport.php';
 require_once __DIR__ . '/src/ReportController.php';
 require_once __DIR__ . '/src/CampaignEditions.php';
 require_once __DIR__ . '/src/EditionsController.php';
+require_once __DIR__ . '/src/CampaignSeries.php';
+require_once __DIR__ . '/src/SeriesLabels.php';
+require_once __DIR__ . '/src/SeriesCsv.php';
+require_once __DIR__ . '/src/SeriesPdf.php';
+require_once __DIR__ . '/src/SeriesController.php';
 
 class LimeControlCampaigns extends PluginBase
 {
@@ -67,6 +72,11 @@ class LimeControlCampaigns extends PluginBase
     {
         $event = $this->getEvent();
         if ($event->get('target') !== self::$name) {
+            return;
+        }
+        if ($event->get('function') === 'series') {
+            (new LccSeriesController())->dispatch();
+            App()->end();
             return;
         }
         if ($event->get('function') === 'editions') {

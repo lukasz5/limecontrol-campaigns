@@ -1,0 +1,24 @@
+/* SPDX-License-Identifier: GPL-2.0-or-later */
+.lc-series .lc-series-filter { margin-bottom:1rem; }
+.lc-series .fieldset { min-width:0; padding:0; margin:0 0 1rem; border:0; }
+.lc-series .fieldset-legend { padding:0; font-size:1.15rem; }
+.lc-series .lc-series-options { display:grid; grid-template-columns:repeat(auto-fit, minmax(min(17rem,100%), 1fr)); gap:.25rem 1rem; }
+.lc-series .lc-series-options label { display:flex; align-items:flex-start; gap:.55rem; padding:.5rem 0; cursor:pointer; }
+.lc-series .lc-series-options input { flex:none; margin:.2rem 0 0; width:1.1rem; height:1.1rem; }
+.lc-series .lc-actions a { padding:.45rem .85rem; border:1px solid var(--lc-action); border-radius:.35rem; font-weight:630; }
+.lc-series .lc-series-table { margin:1rem 0 1.5rem; }
+.lc-series .table { width:100%; border-collapse:collapse; table-layout:fixed; background:#fff; font-variant-numeric:tabular-nums; }
+.lc-series caption { padding:.5rem 0; text-align:left; font-size:1.1rem; font-weight:680; }
+.lc-series .table :is(th,td) { padding:.55rem .75rem; text-align:left; vertical-align:top; border-bottom:1px solid var(--lc-line); }
+.lc-series .table thead { background:var(--lc-soft); }
+.lc-series .table th:first-child { width:44%; }
+.lc-series .table th[scope=row] { font-weight:400; }
+.lc-series .lc-column-label { display:none; }
+@media (max-width: 34rem) {
+    .lc-series .table, .lc-series .table :is(caption,tbody) { display:block; background:transparent; }
+    .lc-series .table thead { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+    .lc-series .table tbody tr { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); margin-bottom:.65rem; background:#fff; border:1px solid var(--lc-line); border-radius:.35rem; }
+    .lc-series .table th[scope=row] { width:auto; grid-column:1/-1; padding:.5rem .65rem; background:var(--lc-soft); }
+    .lc-series .table td { padding:.5rem .65rem; border:0; }
+    .lc-series .lc-column-label { display:block; margin-bottom:.2rem; color:var(--lc-muted); font-size:.875rem; }
+}

@@ -181,9 +181,7 @@ final class LccCampaignEditions
         $current = $this->owned($uid, $cid);
         $old = $this->reports->build($uid, $previous['id']);
         $new = $this->reports->build($uid, $cid);
-        $ruleFields = array_flip(array_diff(LccCampaignReport::RULE_FIELDS, ['name']));
-        $sameRule = $old['rule']['revision'] > 0 && $new['rule']['revision'] > 0
-            && array_intersect_key($old['rule'], $ruleFields) === array_intersect_key($new['rule'], $ruleFields);
+        $sameRule = self::sameRule($old['rule'], $new['rule']);
         // Use only sources visible in this request under the user's native survey permissions.
         $oldSurveys = array_map([__CLASS__, 'readableSource'], $old['stages']);
         $newSurveys = array_map([__CLASS__, 'readableSource'], $new['stages']);
@@ -206,7 +204,14 @@ final class LccCampaignEditions
             'previous_total' => $old['budget'], 'current_total' => $new['budget'], 'stages' => $stages];
     }
 
-    private static function readableSource(array $row)
+    public static function sameRule(array $first, array $second)
+    {
+        $fields = array_flip(array_diff(LccCampaignReport::RULE_FIELDS, ['name']));
+        return $first['revision'] > 0 && $second['revision'] > 0
+            && array_intersect_key($first, $fields) === array_intersect_key($second, $fields);
+    }
+
+    public static function readableSource(array $row)
     {
         // 'reused' is set only after the native survey read succeeded, then the report omits its ID.
         return in_array($row['survey']['state'], ['ok', 'reused'], true) ? (int) $row['card']['survey_id'] : null;
