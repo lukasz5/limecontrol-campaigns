@@ -6,6 +6,11 @@ require_once __DIR__ . '/src/Translations.php';
 require_once __DIR__ . '/src/Calendar.php';
 require_once __DIR__ . '/src/PlannerController.php';
 
+require_once __DIR__ . '/src/CampaignRegister.php';
+require_once __DIR__ . '/src/SurveyIndicator.php';
+require_once __DIR__ . '/src/CampaignReport.php';
+require_once __DIR__ . '/src/ReportController.php';
+
 class LimeControlCampaigns extends PluginBase
 {
     protected static $name = 'LimeControlCampaigns';
@@ -23,6 +28,7 @@ class LimeControlCampaigns extends PluginBase
     public function beforeActivate()
     {
         (new LccPlannerStore(App()->db))->install();
+        (new LccCampaignReport(App()->db))->install();
     }
 
     public function afterSurveyDelete()
@@ -59,6 +65,11 @@ class LimeControlCampaigns extends PluginBase
     {
         $event = $this->getEvent();
         if ($event->get('target') !== self::$name) {
+            return;
+        }
+        if ($event->get('function') === 'report') {
+            (new LccReportController())->dispatch();
+            App()->end();
             return;
         }
         if ($event->get('function') !== 'index') {

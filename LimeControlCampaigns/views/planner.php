@@ -135,6 +135,7 @@ $criteria = ['effectiveness', 'efficiency', 'relevance', 'coherence', 'eu_added_
         <?php if (!empty($campaign['goal'])): ?><p class="lc-text"><?= $h($campaign['goal']) ?></p><?php endif; ?>
     </div>
     <nav class="lc-nav" aria-label="<?= $label('nav') ?>">
+        <a href="<?= $h(LccReportController::url($campaignId)) ?>"><?= $label('campaign_report') ?></a>
         <?php foreach (['agenda', 'budget', 'evaluation'] as $section): ?><a href="#<?= $h($section) ?>"><?= $label($section) ?></a><?php endforeach; ?>
     </nav>
     <details class="lc-card lc-settings" <?= $formAction === 'updateCampaign' ? 'open' : '' ?>>

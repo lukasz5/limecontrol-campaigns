@@ -31,6 +31,9 @@ with TemporaryDirectory(dir=dist) as tmp:
     digest = sha256(archive.read_bytes()).hexdigest()
     archive.replace(dist / name)
     checksum = Path(tmp) / 'SHA256SUMS'
-    checksum.write_text(f'{digest}  {name}\n')
+    checksum.write_text(''.join(
+        f'{sha256(path.read_bytes()).hexdigest()}  {path.name}\n'
+        for path in sorted(dist.glob(f'{plugin.name}-*.zip'))
+    ))
     checksum.replace(dist / 'SHA256SUMS')
 print(f'{digest}  {name}')

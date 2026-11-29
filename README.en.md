@@ -4,12 +4,20 @@ A standalone community campaign planner for LimeSurvey CE. A municipality or NGO
 
 ## Set up the planner
 
-Upload the `LimeControlCampaigns-0.1.0.zip` package in the LimeSurvey plugin manager, install it and activate **LimeControlCampaigns**. Grant staff the **Create** global permission for **LimeControl Campaigns**. The global admin menu opens the planner independently of any survey. Each coordinator uses an individual account and sees their own campaigns. The assignee on an activity is a contact label.
+Upload the `LimeControlCampaigns-0.2.0.zip` package in the LimeSurvey plugin manager, install it and activate **LimeControlCampaigns**. Grant staff the **Create** global permission for **LimeControl Campaigns**. The global admin menu opens the planner independently of any survey. Each coordinator uses an individual account and sees their own campaigns. The assignee on an activity is a contact label.
 
 Create a campaign, give it a name and choose its currency. Add dated events, local times and locations, then assign tasks and deadlines. Use the monthly calendar and agenda to review delivery or edit costs and status. The budget includes all entries, including cancelled activities. Enter zero for a confirmed zero cost or leave actual cost blank while the cost is unknown. The planner displays the final difference when all actual costs have been entered.
 
 ## Connect an evaluation later
 
-Each campaign has an ex ante, mid-term and ex post card. Record the question, indicator and unit, baseline, target, source, criteria, findings and decision. Link one existing survey per stage when it is ready. This includes draft surveys. Opening a survey or changing a link requires the corresponding native permissions. The coordinator records findings manually. Detaching a survey or deleting it in LimeSurvey while the plugin is active preserves the plan and its evaluation records.
+Each campaign has an ex ante, mid-term and ex post card. Record the question, indicator and unit, baseline, target, source, criteria, findings and decision. Link one existing survey per stage when it is ready. This includes draft surveys. Opening a survey or changing a link requires the corresponding native permissions. The report calculates indicators from active surveys. The coordinator records interpretation and decisions. Detaching a survey or deleting it in LimeSurvey while the plugin is active preserves the plan and its evaluation records.
 
 Use the ex ante stage to document the need, options and assumptions. At mid-term, compare implementation and spending with the plan and record an adjustment. At ex post, assess outcomes against the baseline and target, consider alternative explanations and record the next decision. Select evaluation criteria proportionately and follow the specific programme and grant conditions. [European Commission Better Regulation Toolbox](https://commission.europa.eu/law/law-making-process/better-regulation/better-regulation-guidelines-and-toolbox/better-regulation-toolbox_en)
+
+## Compare survey results, service use and costs
+
+Open the campaign report from the planner. Each stage can use its own active survey. To read aggregates, the coordinator needs both survey-content and response read permissions for that survey. Define one rule for all three stages. The optional eligibility question restricts the denominator to eligible completed responses. One or two matching answers determine the numerator. In the e-waste example enter `PLACE=A2` and `HOURS=H3`, with the filter `ELIG=Y` and the unknown code `DK`. A blank answer counts in the denominator. Supported questions are unencrypted radio or dropdown lists, yes/no and five-point choices.
+
+Upload the weekly CSV supplied with any of the three pilot kits or download the neutral template from the report. Use a stable site code and the Monday of the week. Enter `ex_ante`, `mid_term` or `ex_post`. Enter actual open days and service uses, keeping unknown values blank. Preview new, corrected and unchanged site-weeks, then confirm within 15 minutes. The service-use rate is total uses divided by total open days across complete pairs.
+
+The date on each stage card closes its activity period. The report assigns each event once on its start date and each task on its due date. It shows outstanding costs, entries outside dated periods, changes from baseline and decisions. Print the report or export the stage aggregates as CSV to preserve the figures used in a decision. Updating from 0.1.0 preserves the planner and its survey links.

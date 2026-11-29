@@ -23,7 +23,7 @@ async function login(page, user, password, language) {
     await page.locator('[name=login_submit]').click();
     await page.locator('#user').waitFor({state:'detached'});
 }
-async function install(page,name,file) {
+async function install(page,name,file,updating=false) {
     const manager=base+'/index.php/admin/pluginmanager/sa';
     await page.goto(manager+'/index');
     const token=page.locator('input[type=hidden][name*=csrf i]').first();
@@ -34,10 +34,18 @@ async function install(page,name,file) {
     assert.match(reply.url(),/uploadConfirm/i);
     await page.goto(reply.url());
     const confirm=page.locator('form[action*=installUploadedPlugin]');
+    assert.equal(await confirm.locator('[name=isUpdate]').inputValue(),String(updating),'Native installation/upgrade mode');
     await confirm.locator('button[type=submit],input[type=submit]').last().click({timeout:180000});
     await page.goto(manager+'/index?pageSize=100');
     const pluginRow=page.locator('tr[data-id]').filter({hasText:name}).first();
     const pluginId=await pluginRow.getAttribute('data-id');
+    if (updating) {
+        await page.goto(manager+'/configure?id='+pluginId);
+        const meta=page.locator('#overview .row').filter({has:page.getByText('Version:',{exact:true})});
+        assert.equal((await meta.locator('.col-md-8').innerText()).trim(),'0.2.0');
+        console.log('Updated through the native ZIP manager:',name);
+        return;
+    }
     await page.request.post(manager+'/activate',{form:{
         [await token.getAttribute('name')]:await token.inputValue(),pluginId
     }}).then(r=>assert.equal(r.status(),200));
@@ -79,7 +87,7 @@ async function run(){
     try {
         const admin=await actor(process.env.LCC_LOGIN,process.env.LCC_PASSWORD);
         if(process.env.LCC_ELECTIONS_ZIP) await install(admin,'LimeControlElectionPolls',process.env.LCC_ELECTIONS_ZIP);
-        await install(admin,plugin,process.env.LCC_ARCHIVE);
+        await install(admin,plugin,process.env.LCC_UPGRADE_FROM || process.env.LCC_ARCHIVE);
         fixture();
         const a=await actor('lcc_coord_a',process.env.LCC_STAFF_PASSWORD);
         const b=await actor('lcc_coord_b',process.env.LCC_STAFF_PASSWORD);
@@ -151,6 +159,14 @@ async function run(){
             await submit(fields);
             assert.equal(await form(a,'saveStage',stage).locator('[name=question]').inputValue(),'Measure service use '+stage);
         }
+        if (process.env.LCC_UPGRADE_FROM) {
+            assert.equal(await a.locator('a[href*="function=report"]').count(),0,'Original 0.1.0 planner has no report');
+            await install(admin,plugin,process.env.LCC_ARCHIVE,true);
+            await a.goto(detail);
+            assert((await a.locator('#agenda').innerText()).includes('Printed opening hours'));
+            assert.equal(await form(a,'saveStage','ex_post').locator('[name=question]').inputValue(),'Measure service use ex_post');
+            assert.equal(rows('SELECT count(*) FROM lcc_test_lcc_entry')[0][0],'2');
+        }
         await a.setViewportSize({width:390,height:844});
         assert(await a.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth),'Planner overflows horizontally on mobile');
         await a.setViewportSize({width:1200,height:900});
@@ -196,7 +212,6 @@ async function run(){
         assert.equal(overview.status(),200,'The permitted linked survey opens in native administration');
         const result=await rpc('delete_survey',[key,sid]);
         assert.equal(result.status,'OK',JSON.stringify(result));
-        await rpc('release_session_key',[key]);
         await a.goto(detail);
         assert.equal(await form(a,'linkSurvey','mid_term').count(),0);
         assert.equal(rows("SELECT survey_id, question FROM lcc_test_lcc_stage WHERE stage='mid_term'")[0].join('|'),'NULL|Measure service use mid_term');
@@ -205,12 +220,21 @@ async function run(){
         assert.equal(rows("SELECT COUNT(*) FROM lcc_test_plugins WHERE name='LimeControlCampaigns' AND active=1")[0][0],'1');
         if(process.env.LCC_ELECTIONS_ZIP) assert.equal(rows("SELECT COUNT(*) FROM lcc_test_plugins WHERE name='LimeControlElectionPolls' AND active=1")[0][0],'1');
         console.log('Allowed survey linked, detached, reattached, deleted; budget, entries and stage evidence retained. Access boundaries verified.');
+        await require('./metrics.cjs')({base, a, b, observer, id, detail, key, rpc, fixture, form, submit, enter, expand});
+        await rpc('release_session_key',[key]);
         for (const [language,title] of [['pl','Moje kampanie'],['de','Kampagnen']]){
             const localized=await actor('lcc_coord_a',process.env.LCC_STAFF_PASSWORD,language);
             await localized.goto(directory);
             assert.equal(await localized.locator('html').getAttribute('lang'),language,'Native login language must carry over into planner');
             assert((await localized.locator('body').innerText()).includes(title));
-            console.log('Native coordinator session renders',language);
+            await localized.goto(detail);
+            await localized.locator('a[href*="function=report"]').first().click();
+            assert.equal(await localized.locator('html').getAttribute('lang'),language);
+            const post=localized.locator('tr[data-stage="ex_post"] td[data-metric="survey"]');
+            assert.equal(await post.getAttribute('data-numerator'),'55');
+            await localized.setViewportSize({width:320,height:740});
+            assert(await localized.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Report overflow at 320 px in '+language);
+            console.log('Native planner and report in',language,'with verified mobile report layout');
         }
     } finally {for(const context of sessions) await context.close(); await browser.close();}
 }

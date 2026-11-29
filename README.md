@@ -1,10 +1,10 @@
 # LimeControl Campaigns
 
-Planer kampanii społecznych dla gmin i organizacji pozarządowych. Wersja 0.1.0 jest osobną wtyczką do LimeSurvey Community Edition. Koordynator może rozpocząć pracę od terminu pierwszego wydarzenia, zanim powstanie ankieta. Interfejs jest dostępny po polsku, angielsku i niemiecku. [English guide](README.en.md)
+Planer kampanii społecznych dla gmin i organizacji pozarządowych. Wersja 0.2.0 jest osobną wtyczką do LimeSurvey Community Edition. Koordynator może rozpocząć pracę od terminu pierwszego wydarzenia, zanim powstanie ankieta. Interfejs jest dostępny po polsku, angielsku i niemiecku. [English guide](README.en.md)
 
 ## Instalacja
 
-1. W administracji LimeSurvey otwórz menedżer wtyczek, wgraj `LimeControlCampaigns-0.1.0.zip`, zainstaluj i aktywuj **LimeControlCampaigns**. Wtyczkę można zainstalować obok LimeControl Elections.
+1. W administracji LimeSurvey otwórz menedżer wtyczek, wgraj `LimeControlCampaigns-0.2.0.zip`, zainstaluj i aktywuj **LimeControlCampaigns**. Wtyczkę można zainstalować obok LimeControl Elections.
 2. Na koncie koordynatora nadaj globalne uprawnienie **LimeControl Campaigns** w kolumnie tworzenia. Superadministrator posiada to uprawnienie domyślnie. Otwórz **LimeControl Campaigns** w globalnym menu administracyjnym.
 3. Utwórz kampanię. Wpisz nazwę, opcjonalnie organizację i cel, a następnie wybierz walutę. Waluta obowiązuje całą kampanię. Właściciel prowadzi własne kampanie ze swojego konta. Przypisanie osoby odpowiedzialnej do zadania służy organizacji pracy.
 
@@ -18,6 +18,15 @@ Przy każdym wpisie podaj planowaną kwotę, a po rozliczeniu koszt rzeczywisty.
 
 Otwórz kampanię i rozwiń wybraną kartę ewaluacji. Możesz podać termin, pytanie ewaluacyjne, wskaźnik z jednostką, wartość bazową i docelową, źródło, kryteria, ustalenia oraz decyzję. Na każdej karcie można wskazać jedną istniejącą ankietę, także w przygotowaniu. Ankiety tworzy się lub importuje w LimeSurvey. Po podłączeniu można przejść prosto do panelu ankiety.
 
-Na liście widać ankiety dostępne dla koordynatora z prawem odczytu treści. Odłączenie lub usunięcie ankiety z poziomu aktywnej instalacji LimeSurvey zachowuje wpisy planera i kartę etapu. W tej wersji ustalenia z badań wpisuje koordynator. Dane odpowiedzi pozostają w LimeSurvey.
+Na liście widać ankiety dostępne dla koordynatora z prawem odczytu treści. Odłączenie lub usunięcie ankiety z poziomu aktywnej instalacji LimeSurvey zachowuje wpisy planera i kartę etapu. Koordynator dodaje opis ustaleń i decyzję. Raport oblicza wskaźnik bezpośrednio z aktywnej ankiety. Pojedyncze odpowiedzi pozostają w LimeSurvey.
 
 [Instrukcja prowadzenia ewaluacji z przykładem trzech etapów](docs/evaluation.md)
+
+## Raport z kampanii
+
+Otwórz **Raport kampanii** w nawigacji wybranej kampanii. Raport zestawia trzy pomiary z wydarzeniami, zadaniami i kosztami. Możesz wydrukować go do PDF z przeglądarki lub pobrać zestawienie liczb w CSV. Wersję 0.2.0 można wgrać jako aktualizację 0.1.0 w menedżerze wtyczek. Aktualizacja zachowuje kampanie, karty i powiązania z ankietami.
+
+1. Wpisz w kartach daty zamknięcia okresów działań. Do każdego etapu, w którym zebrano odpowiedzi, podłącz odrębną ankietę. Do obliczenia potrzebne są odczyt treści ankiety i odczyt odpowiedzi w LimeSurvey.
+2. Zapisz jedną definicję dla trzech pomiarów. W przykładzie zbiórki wpisz nazwę „Znajomość adresu i godzin”, pierwszy warunek `PLACE=A2`, drugi `HOURS=H3`, filtr `ELIG=Y` i kod `DK`. W innej kampanii wybierz kody własnych pytań i odpowiedzi. Obsługiwane są listy jednokrotnego wyboru (radio i rozwijane), tak/nie oraz skala pięciopunktowa, w pytaniach bez szyfrowania. Pola i kody muszą odpowiadać treści pytania w każdej fali. W mianowniku pozostają wszystkie ukończone odpowiedzi spełniające filtr, również z pominięciem pytania lub „nie wiem”.
+3. Wczytaj tygodniowy rejestr placówki. Możesz użyć pliku CSV z istniejącego pakietu PL, EN lub DE albo pobrać pusty wzór bezpośrednio z raportu. Nowe rekordy, korekty i pozycje identyczne z zapisanymi widać przed zatwierdzeniem. Podgląd jest ważny 15 minut. Rekordy spoza przesłanego pliku pozostają w kampanii.
+4. Sprawdź przy każdej fali licznik, mianownik i różnicę względem ex ante. Przy kosztach widzisz kwoty znane oraz liczbę nierozliczonych wpisów. Uzupełnij w karcie etapu interpretację i decyzję. Przy późniejszym otwarciu wariant klucza i aktualne odpowiedzi mogą dać inny wynik. Wydrukuj lub pobierz zestawienie, które było podstawą decyzji.
